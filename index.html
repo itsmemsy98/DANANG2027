@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>🌴 2027 다낭 3박 5일 · 서영 &amp; 수원</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #f8f6f2;
+      --surface: #ffffff;
+      --surface-soft: #f2efe9;
+      --text: #1c1b18;
+      --muted: #6f6a61;
+      --border: #e6e0d6;
+      --accent: #0f766e;
+      --accent-soft: #e6f4f1;
+      --coral: #e05a47;
+      --coral-soft: #fdece9;
+      --gold: #c98a1c;
+      --shadow: 0 6px 24px rgba(28, 27, 24, 0.06);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #164e63 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 26px 22px 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .hero::after {
+      content: "🌴";
+      position: absolute;
+      right: 16px;
+      top: 10px;
+      font-size: 64px;
+      opacity: 0.16;
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .dday {
+      background: #fde047;
+      color: #1c1b18;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .hero h1 {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-bottom: 16px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      opacity: 0.8;
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .card-tag.coral {
+      background: var(--coral-soft);
+      color: var(--coral);
+    }
+
+    /* Timeline */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tl-item {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .tl-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .tl-time {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 8px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .tl-body strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .tl-body p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Info rows */
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--surface-soft);
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .info-label { color: var(--muted); font-size: 13px; flex-shrink: 0; }
+    .info-val { font-weight: 600; text-align: right; }
+
+    .note-box {
+      margin-top: 12px;
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .note-box.warn {
+      background: var(--coral-soft);
+      color: #8f2d1f;
+    }
+
+    /* Budget & Converter */
+    .budget-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px;
+      background: var(--accent-soft);
+      border-radius: 14px;
+      margin-top: 10px;
+    }
+
+    .budget-total .label { font-size: 13px; color: var(--accent); font-weight: 600; }
+    .budget-total .amount { font-size: 18px; color: var(--accent); font-weight: 800; }
+
+    .converter {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .input-wrap {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .input-wrap label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .pill-btn:active { background: var(--accent-soft); }
+
+    /* Checklist */
+    .check-progress {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .check-item:hover { background: var(--surface-soft); }
+
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-text { font-size: 14px; }
+    .check-sub { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .check-item.done .check-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .w-box {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .w-box .w-val { font-size: 16px; font-weight: 800; color: var(--accent); }
+    .w-box .w-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 22px; }
+      .stat-value { font-size: 13px; }
+      .converter { grid-template-columns: 1fr; }
+      .converter .arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="badge">✈️ 이스타항공 왕복 · 3박 5일</span>
+        <span class="dday" id="ddayBadge">D-15</span>
+      </div>
+      <h1>다낭 힐링 여행</h1>
+      <p class="hero-sub">2027.01.04(월) 밤 출발 ~ 01.08(금) 아침 귀국 · 서영 &amp; 수원</p>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div class="stat-label">총 예산</div>
+          <div class="stat-value">150만 원</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">항공+숙소</div>
+          <div class="stat-value">1,226,183원</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">현지 경비</div>
+          <div class="stat-value">약 27.4만 원+</div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="schedule">일정표</button>
+      <button class="tab-btn" data-tab="bookings">예약·숙소</button>
+      <button class="tab-btn" data-tab="budget">예산·환율</button>
+      <button class="tab-btn" data-tab="prep">준비·체크</button>
+    </nav>
+
+    <!-- TAB 1: SCHEDULE -->
+    <section id="schedule" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Day 1 · 1/4(월) 인천 출발</h2>
+          <span class="card-tag">출국</span>
+        </div>
+        <div class="timeline">
+          <div class="tl-item">
+            <span class="tl-time">18:30</span>
+            <div class="tl-body">
+              <strong>인천공항 T1 도착 &amp; 수하물 위탁</strong>
+              <p>이스타항공 15kg 위탁 포함 · 공항 라운지 이용 (서영 삼성 마티나 / 수원 신한 SOL트래블)</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-time">20:55</span>
+            <div class="tl-body">
+              <strong>이스타항공 ZE593 출발</strong>
+              <p>인천 T1 → 다낭 T2 (비행 약 4시간 25분)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Day 2 · 1/5(화) 시내 → 신라모노그램 → 호이안</h2>
+          <span class="card-tag">0.5박 + 리조트</span>
+        </div>
+        <div class="timeline">
+          <div class="tl-item">
+            <span class="tl-time">00:20</span>
+            <div class="tl-body">
+              <strong>다낭 T2 도착 &amp; 그랩 이동</strong>
+              <p>미리 등록한 그랩 카드로 아보라 호텔 바로 이동 (새벽 01:30경 체크인)</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-time">오전·낮</span>
+            <div class="tl-body">
+              <strong>조식 후 시내 맛집·카페 &amp; ATM 현금 인출</strong>
+              <p>VPBank(보라색) ATM에서 200~300만 동 인출 · 한시장/핑크성당은 생략해 여유롭게</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-time">15:00</span>
+            <div class="tl-body">
+              <strong>신라모노그램 다낭 체크인</strong>
+              <p>디럭스 더블 오션뷰 · 야외 온수풀 물놀이 타임 🏊‍♀️</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-time">저녁</span>
+            <div class="tl-body">
+              <strong>호이안 올드타운 야경 &amp; 식사</strong>
+              <p>리조트에서 차로 약 26분 · 소원배·야시장 산책</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Day 3 · 1/6(수) 바나힐 → 설화수 스파</h2>
+          <span class="card-tag">핵심 일정</span>
+        </div>
+        <div class="timeline">
+          <div class="tl-item">
+            <span class="tl-time">09:00</span>
+            <div class="tl-body">
+              <strong>바나힐 출발 (차 45~50분)</strong>
+              <p>골든브릿지·프랑스마을 구경 후 14:00~14:30경 하산</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-time">16:00</span>
+            <div class="tl-body">
+              <strong>신라모노그램 설화수 스파 50분</strong>
+              <p>겨울특가 2인 무료 혜택 · 1/5 체크인 때 사전 예약 재확인</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-time">저녁</span>
+            <div class="tl-body">
+              <strong>리조트 휴식 또는 호이안 2차 나들이</strong>
+              <p>체력에 따라 밤 수영 or 마사지·맛집</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Day 4~5 · 1/7(목)~1/8(금) 체크아웃 &amp; 귀국</h2>
+          <span class="card-tag coral">귀국</span>
+        </div>
+        <div class="timeline">
+          <div class="tl-item">
+            <span class="tl-time">12:00</span>
+            <div class="tl-body">
+              <strong>체크아웃 &amp; 프런트 짐 보관</strong>
+              <p>오후 애프터눈티(겨울특가 혜택) 즐기고 시내 네일·마사지·기념품 쇼핑</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-time">저녁</span>
+            <div class="tl-body">
+              <strong>리조트 사우나(11~22시 무료) → 공항 이동</strong>
+              <p>짐 찾아서 밤 10시 반~11시경 다낭 T2로 그랩 이동</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-time">01:20</span>
+            <div class="tl-body">
+              <strong>이스타항공 ZE594 출발 → 08:05 인천 도착</strong>
+              <p>1/8(금) 아침 인천 도착!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BOOKINGS -->
+    <section id="bookings" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">✈️ 항공 · 이스타항공 왕복</h2>
+          <span class="card-tag">결제 완료</span>
+        </div>
+        <div class="info-list">
+          <div class="info-row">
+            <span class="info-label">가는편 (ZE593)</span>
+            <span class="info-val">1/4(월) 20:55 인천 T1 → 1/5(화) 00:20 다낭 T2</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">오는편 (ZE594)</span>
+            <span class="info-val">1/8(금) 01:20 다낭 T2 → 08:05 인천</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">수하물</span>
+            <span class="info-val">성인 2인 왕복 위탁 15kg 포함</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">결제 금액</span>
+            <span class="info-val">743,400원 (공홈 원화 결제)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🏨 1박 · 아보라 호텔 (AVORA Hotel)</h2>
+          <span class="card-tag">마이리얼트립</span>
+        </div>
+        <div class="info-list">
+          <div class="info-row">
+            <span class="info-label">투숙일</span>
+            <span class="info-val">1/4(월) ~ 1/5(화) · 0.5박</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">객실</span>
+            <span class="info-val">슈페리어 트윈 (25㎡ · 조식 · 레이트 체크인)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">위치</span>
+            <span class="info-val">170 Bach Dang Street (한강변)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">결제 금액</span>
+            <span class="info-val">43,112원 (1/1 02:00까지 무료취소)</span>
+          </div>
+        </div>
+        <div class="note-box warn">
+          💡 엘리베이터가 없으므로 체크인 요청사항에 <strong>새벽 01:30 도착(Late check-in) + 가급적 1~2층 저층 배정</strong>을 남겨 두세요.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🏖️ 2박 · 신라모노그램 다낭</h2>
+          <span class="card-tag">겨울특가</span>
+        </div>
+        <div class="info-list">
+          <div class="info-row">
+            <span class="info-label">투숙일</span>
+            <span class="info-val">1/5(화) ~ 1/7(목) · 2박</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">객실</span>
+            <span class="info-val">디럭스 더블 오션뷰 (성인 2인)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">포함 혜택</span>
+            <span class="info-val">조식 2회 · 설화수 스파 50분 · 애프터눈티</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">무료 부대시설</span>
+            <span class="info-val">야외 온수풀 · 체크아웃 후 짐 보관 &amp; 사우나(11~22시)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">결제 금액</span>
+            <span class="info-val">439,671원</span>
+          </div>
+        </div>
+        <div class="note-box">
+          ✉️ 메일 회신 체크: 유료 픽업·레이트 체크아웃 패키지는 거절하고 <strong>1/5 15:00 도착 + 1/6 16:00 설화수 스파 예약</strong> 확인!
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BUDGET & CONVERTER -->
+    <section id="budget" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">💰 2인 예산 150만 원 정산</h2>
+          <span class="card-tag">고정비 완료</span>
+        </div>
+        <div class="info-list">
+          <div class="info-row">
+            <span class="info-label">이스타항공 왕복 (2인)</span>
+            <span class="info-val">743,400원</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">아보라 호텔 (1/4~1/5)</span>
+            <span class="info-val">43,112원</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">신라모노그램 (1/5~1/7)</span>
+            <span class="info-val">439,671원</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">고정비 합계</span>
+            <span class="info-val">1,226,183원</span>
+          </div>
+        </div>
+        <div class="budget-total">
+          <span class="label">남은 현지 경비 (150만 원 기준)</span>
+          <span class="amount">273,817원 (약 530만 동)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">💱 베트남 동(VND) 계산기</h2>
+          <span class="card-tag">10만 동 ≈ 5,150원</span>
+        </div>
+        <div class="converter">
+          <div class="input-wrap">
+            <label for="vndInput">베트남 동 (VND)</label>
+            <input type="number" id="vndInput" value="100000" step="10000" />
+          </div>
+          <span class="arrow">⇄</span>
+          <div class="input-wrap">
+            <label for="krwInput">원화 (KRW)</label>
+            <input type="number" id="krwInput" value="5150" step="500" />
+          </div>
+        </div>
+        <div class="quick-pills">
+          <button class="pill-btn" data-vnd="50000">5만 동</button>
+          <button class="pill-btn" data-vnd="100000">10만 동</button>
+          <button class="pill-btn" data-vnd="300000">30만 동</button>
+          <button class="pill-btn" data-vnd="500000">50만 동</button>
+          <button class="pill-btn" data-vnd="2000000">200만 동</button>
+          <button class="pill-btn" data-vnd="3000000">300만 동</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">💳 카드 &amp; 환전 세팅</h2>
+        </div>
+        <div class="info-list">
+          <div class="info-row">
+            <span class="info-label">메인 · 남편</span>
+            <span class="info-val">신한 SOL트래블 체크 (Master · 라운지/결제/ATM)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">서브 · 서영</span>
+            <span class="info-val">트래블월렛 (VISA · 비상용)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">라운지 · 서영</span>
+            <span class="info-val">삼성 마일리지카드 (인천 마티나)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">현지 ATM</span>
+            <span class="info-val">VPBank (보라색 간판 · 기기 수수료 무료)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PREP & WEATHER -->
+    <section id="prep" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">✅ 출발 전 체크리스트</h2>
+          <span class="card-tag" id="checkCount">0 / 8</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div id="checklist"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🌤️ 1월 초 다낭 날씨 &amp; 옷차림</h2>
+        </div>
+        <div class="weather-grid">
+          <div class="w-box">
+            <div class="w-val">24~25°C</div>
+            <div class="w-lbl">낮 최고</div>
+          </div>
+          <div class="w-box">
+            <div class="w-val">19~20°C</div>
+            <div class="w-lbl">밤 최저</div>
+          </div>
+          <div class="w-box">
+            <div class="w-val">~23°C</div>
+            <div class="w-lbl">수온 (온수풀 OK)</div>
+          </div>
+        </div>
+        <div class="note-box">
+          반팔 + 가디건/바람막이(새벽 도착·바나힐 추위 대비) + 작은 우산(소나기 대비) + 수영복 챙기면 딱 좋아요!
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // D-Day calculation (target: 2027-01-04 KST)
+    (function updateDday() {
+      const target = new Date('2027-01-04T00:00:00+09:00');
+      const now = new Date();
+      const kstNow = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+      kstNow.setHours(0, 0, 0, 0);
+      const targetDay = new Date(target);
+      targetDay.setHours(0, 0, 0, 0);
+      const diff = Math.round((targetDay - kstNow) / (1000 * 60 * 60 * 24));
+      const el = document.getElementById('ddayBadge');
+      if (diff > 0) el.textContent = `D-${diff}`;
+      else if (diff === 0) el.textContent = 'D-DAY ✈️';
+      else el.textContent = `D+${Math.abs(diff)}`;
+    })();
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // VND <-> KRW Converter (100,000 VND = 5,150 KRW)
+    const RATE = 0.0515;
+    const vndInput = document.getElementById('vndInput');
+    const krwInput = document.getElementById('krwInput');
+
+    vndInput.addEventListener('input', () => {
+      const v = parseFloat(vndInput.value) || 0;
+      krwInput.value = Math.round(v * RATE);
+    });
+
+    krwInput.addEventListener('input', () => {
+      const k = parseFloat(krwInput.value) || 0;
+      vndInput.value = Math.round(k / RATE);
+    });
+
+    document.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = parseInt(btn.dataset.vnd, 10);
+        vndInput.value = v;
+        krwInput.value = Math.round(v * RATE);
+      });
+    });
+
+    // Checklist with localStorage
+    const ITEMS = [
+      { id: 'sol', text: '남편 신한 SOL트래블 체크카드 발급', sub: 'Mastercard · 이번 주 내 신청 권장' },
+      { id: 'sol30', text: '1/4 전까지 국내 일반결제 30만 원 채우기', sub: '상품권·공과금 제외, 달성 즉시 라운지 오픈' },
+      { id: 'lounge', text: '더라운지 앱 가입 + 남편 카드 등록', sub: '출국 당일(1/4) 이용권 발급' },
+      { id: 'grab', text: '그랩(Grab) 앱 설치 & 카드 미리 등록', sub: '새벽 00:20 도착 시 바로 호텔 이동' },
+      { id: 'shilla', text: '신라모노그램 메일 회신', sub: '1/5 15:00 도착 & 1/6 16:00 설화수 스파 예약' },
+      { id: 'avora', text: '아보라 호텔 요청사항 남기기', sub: '01:30 레이트 체크인 & 저층 배정 요청' },
+      { id: 'esim', text: '여권 유효기간(6개월↑) · eSIM/유심 준비', sub: '이스타항공 모바일 체크인 챙기기' },
+      { id: 'pack', text: '수영복 · 얇은 겉옷(바나힐용) · 작은 우산', sub: '1월 다낭 낮 24~25°C / 밤 19~20°C' }
+    ];
+
+    const listEl = document.getElementById('checklist');
+    const countEl = document.getElementById('checkCount');
+    const fillEl = document.getElementById('progressFill');
+    const STORAGE_KEY = 'danang_2027_checklist_v1';
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function renderChecklist() {
+      const state = loadState();
+      listEl.innerHTML = '';
+      let doneCount = 0;
+
+      ITEMS.forEach(item => {
+        const checked = !!state[item.id];
+        if (checked) doneCount++;
+
+        const row = document.createElement('label');
+        row.className = 'check-item' + (checked ? ' done' : '');
+        row.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} />
+          <div class="check-text">
+            ${item.text}
+            <span class="check-sub">${item.sub}</span>
+          </div>
+        `;
+        row.querySelector('input').addEventListener('change', e => {
+          const next = loadState();
+          next[item.id] = e.target.checked;
+          saveState(next);
+          renderChecklist();
+        });
+        listEl.appendChild(row);
+      });
+
+      countEl.textContent = `${doneCount} / ${ITEMS.length}`;
+      fillEl.style.width = `${Math.round((doneCount / ITEMS.length) * 100)}%`;
+    }
+
+    renderChecklist();
+  </script>
+</body>
+</html>
