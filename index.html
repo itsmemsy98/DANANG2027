@@ -6,6 +6,7 @@
   <title>🌴 2027 다낭 3박 5일 · 서영 &amp; 수원</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
       --bg: #f8f6f2;
@@ -131,7 +132,7 @@
     /* Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 6px;
       background: var(--surface-soft);
       padding: 5px;
@@ -154,6 +155,7 @@
       border-radius: 12px;
       cursor: pointer;
       transition: all 0.18s ease;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
@@ -427,11 +429,173 @@
     .w-box .w-val { font-size: 16px; font-weight: 800; color: var(--accent); }
     .w-box .w-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
+    /* Map tab */
+    .map-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .map-pill {
+      --c: var(--accent);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .map-pill.active {
+      background: var(--c);
+      border-color: var(--c);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .map-box {
+      height: 420px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      position: relative;
+      z-index: 0;
+    }
+
+    .map-fallback {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 12px;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .map-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .map-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+    .map-legend i.line { width: 16px; height: 4px; border-radius: 2px; }
+
+    .map-pin { background: transparent; border: none; }
+    .pin {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      line-height: 1;
+    }
+    .pin-cat { font-size: 12.5px; }
+
+    .leaflet-container {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+    .leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: 0 8px 24px rgba(28, 27, 24, 0.18); }
+    .leaflet-popup-content { margin: 12px 14px; line-height: 1.45; }
+    .pop { min-width: 196px; }
+    .pop-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+    .pop-cat { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .pop-day { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; border: 1px solid; }
+    .pop-name { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 4px; letter-spacing: -0.01em; }
+    .pop-row { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .pop-note { margin-top: 6px; font-size: 12px; color: var(--text); background: var(--surface-soft); border-radius: 8px; padding: 6px 8px; }
+    .pop-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      padding: 5px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    .stop-group-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--c, var(--accent));
+      margin: 16px 0 6px;
+    }
+    .stop-group-head:first-child { margin-top: 0; }
+    .stop-group-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--accent)); flex-shrink: 0; }
+    .stop-group-head em { font-style: normal; font-weight: 600; font-size: 11.5px; color: var(--muted); }
+
+    .stop-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--surface-soft);
+      padding: 9px 6px;
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: background 0.15s ease;
+    }
+    .stop-row:last-child { border-bottom: none; }
+    .stop-row:hover, .stop-row.active { background: var(--surface-soft); }
+    .stop-badge {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      line-height: 1;
+    }
+    .stop-badge-cat { font-size: 12.5px; }
+    .stop-text { flex: 1; min-width: 0; }
+    .stop-text strong { display: block; font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .stop-cat { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-left: 6px; }
+    .stop-text > span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .stop-go { color: var(--muted); font-size: 18px; line-height: 1; flex-shrink: 0; }
+
     @media (max-width: 480px) {
       .hero h1 { font-size: 22px; }
       .stat-value { font-size: 13px; }
       .converter { grid-template-columns: 1fr; }
       .converter .arrow { display: none; }
+      .tabs { gap: 3px; padding: 4px; }
+      .tab-btn { font-size: 11.5px; padding: 10px 1px; letter-spacing: -0.03em; }
+      .map-box { height: 58vh; min-height: 330px; max-height: 430px; }
+      .map-pill { font-size: 12px; padding: 6px 10px; }
     }
   </style>
 </head>
@@ -462,6 +626,7 @@
 
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="schedule">일정표</button>
+      <button class="tab-btn" data-tab="map">지도</button>
       <button class="tab-btn" data-tab="bookings">예약·숙소</button>
       <button class="tab-btn" data-tab="budget">예산·환율</button>
       <button class="tab-btn" data-tab="prep">준비·체크</button>
@@ -508,8 +673,8 @@
           <div class="tl-item">
             <span class="tl-time">오전·낮</span>
             <div class="tl-body">
-              <strong>조식 후 시내 맛집·카페 &amp; ATM 현금 인출</strong>
-              <p>VPBank(보라색) ATM에서 200~300만 동 인출 · 한시장/핑크성당은 생략해 여유롭게</p>
+              <strong>아보라 조식 후 시내 맛집·카페 &amp; ATM 현금 인출</strong>
+              <p>맛집 후보 퍼홍 / 마담란 · 카페 후보 콩카페 박당점 · VPBank(보라색) ATM에서 200~300만 동 인출 · 한시장·핑크성당은 생략</p>
             </div>
           </div>
           <div class="tl-item">
@@ -523,7 +688,7 @@
             <span class="tl-time">저녁</span>
             <div class="tl-body">
               <strong>호이안 올드타운 야경 &amp; 식사</strong>
-              <p>리조트에서 차로 약 26분 · 소원배·야시장 산책</p>
+              <p>저녁 후보 모닝글로리 / 포슈아 · 카페 Faifo Coffee · 차로 약 26분 · 소원배·야시장 산책</p>
             </div>
           </div>
         </div>
@@ -531,29 +696,29 @@
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Day 3 · 1/6(수) 바나힐 → 설화수 스파</h2>
+          <h2 class="card-title">Day 3 · 1/6(수) 바나힐 → 온수풀 → 목식당</h2>
           <span class="card-tag">핵심 일정</span>
         </div>
         <div class="timeline">
           <div class="tl-item">
             <span class="tl-time">09:00</span>
             <div class="tl-body">
-              <strong>바나힐 출발 (차 45~50분)</strong>
+              <strong>바나힐 썬월드 출발 (차 45~50분)</strong>
               <p>골든브릿지·프랑스마을 구경 후 14:00~14:30경 하산</p>
             </div>
           </div>
           <div class="tl-item">
-            <span class="tl-time">16:00</span>
+            <span class="tl-time">오후</span>
             <div class="tl-body">
-              <strong>신라모노그램 설화수 스파 50분</strong>
-              <p>겨울특가 2인 무료 혜택 · 1/5 체크인 때 사전 예약 재확인</p>
+              <strong>리조트 온수풀 휴식</strong>
+              <p>신라모노그램 야외 온수풀에서 여유롭게 · 원하면 사우나(11~22시 무료)</p>
             </div>
           </div>
           <div class="tl-item">
             <span class="tl-time">저녁</span>
             <div class="tl-body">
-              <strong>리조트 휴식 또는 호이안 2차 나들이</strong>
-              <p>체력에 따라 밤 수영 or 마사지·맛집</p>
+              <strong>미케비치 목식당 (Mộc Seafood) 해산물 저녁</strong>
+              <p>19:00~19:30 예약 추천 · 카톡 영어 예약 필수 (15분 노쇼 시 취소) · 26 Tô Hiến Thành</p>
             </div>
           </div>
         </div>
@@ -561,36 +726,80 @@
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Day 4~5 · 1/7(목)~1/8(금) 체크아웃 &amp; 귀국</h2>
+          <h2 class="card-title">Day 4~5 · 1/7(목)~1/8(금) 스파·체크아웃 → 귀국</h2>
           <span class="card-tag coral">귀국</span>
         </div>
         <div class="timeline">
           <div class="tl-item">
-            <span class="tl-time">12:00</span>
+            <span class="tl-time">오전</span>
             <div class="tl-body">
-              <strong>체크아웃 &amp; 프런트 짐 보관</strong>
-              <p>오후 애프터눈티(겨울특가 혜택) 즐기고 시내 네일·마사지·기념품 쇼핑</p>
+              <strong>설화수 스파 50분</strong>
+              <p>겨울특가 2인 무료 혜택 · 이용 시간 회신 대기 중 (추천 10:30) · 체크인 때 사전 예약 재확인</p>
             </div>
           </div>
           <div class="tl-item">
-            <span class="tl-time">저녁</span>
+            <span class="tl-time">12:00</span>
             <div class="tl-body">
-              <strong>리조트 사우나(11~22시 무료) → 공항 이동</strong>
-              <p>짐 찾아서 밤 10시 반~11시경 다낭 T2로 그랩 이동</p>
+              <strong>체크아웃 &amp; 애프터눈티</strong>
+              <p>프런트 무료 짐 보관 · 겨울특가 애프터눈티 혜택</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-time">오후</span>
+            <div class="tl-body">
+              <strong>시내 — 아지트M 원스톱 또는 리조트 사우나</strong>
+              <p>아지트 멀티플렉스 2호점(22 Hùng Vương · 카톡 @azitm01 확인 중: 짐보관·샤워·마사지·샌딩) · 냐벱 한시장점은 같은 건물 · 또는 리조트 무료 사우나(11~22시)</p>
             </div>
           </div>
           <div class="tl-item">
             <span class="tl-time">01:20</span>
             <div class="tl-body">
               <strong>이스타항공 ZE594 출발 → 08:05 인천 도착</strong>
-              <p>1/8(금) 아침 인천 도착!</p>
+              <p>밤 10시 반~11시경 다낭 T2로 그랩 이동 · 1/8(금) 아침 인천 도착!</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: BOOKINGS -->
+    <!-- TAB 2: MAP -->
+    <section id="map" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🗺️ 날짜별 동선 &amp; 장소</h2>
+          <span class="card-tag">OpenStreetMap 무료 지도</span>
+        </div>
+        <div class="map-pills" id="mapPills">
+          <button class="map-pill active" data-filter="all" type="button" style="--c:#334155">전체</button>
+          <button class="map-pill" data-filter="2" type="button" style="--c:#0f766e">Day 2 · 1/5</button>
+          <button class="map-pill" data-filter="3" type="button" style="--c:#e05a47">Day 3 · 1/6</button>
+          <button class="map-pill" data-filter="4" type="button" style="--c:#4f46e5">Day 4 · 1/7</button>
+          <button class="map-pill" data-filter="cand" type="button" style="--c:#c98a1c">후보 맛집·카페</button>
+        </div>
+        <div id="mapCanvas" class="map-box"></div>
+        <div class="map-legend">
+          <span><i style="background:#0369a1"></i>숙소</span>
+          <span><i style="background:#ca8a04"></i>관광</span>
+          <span><i style="background:#9333ea"></i>마사지</span>
+          <span><i style="background:#ea580c"></i>식당</span>
+          <span><i style="background:#db2777"></i>카페</span>
+          <span><i style="background:#475569"></i>공항</span>
+          <span><i class="line" style="background:#0f766e"></i>Day 2</span>
+          <span><i class="line" style="background:#e05a47"></i>Day 3</span>
+          <span><i class="line" style="background:#4f46e5"></i>Day 4</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="stopTitle">📍 전체 일정 한눈에 보기</h2>
+          <span class="card-tag" id="stopCount">22곳</span>
+        </div>
+        <div class="stop-list" id="stopList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BOOKINGS -->
     <section id="bookings" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -678,7 +887,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: BUDGET & CONVERTER -->
+    <!-- TAB 4: BUDGET & CONVERTER -->
     <section id="budget" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -760,7 +969,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: PREP & WEATHER -->
+    <!-- TAB 5: PREP & WEATHER -->
     <section id="prep" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -798,6 +1007,7 @@
     </section>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     // D-Day calculation (target: 2027-01-04 KST)
     (function updateDday() {
@@ -821,6 +1031,7 @@
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById(btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'map') openMapTab();
       });
     });
 
@@ -910,6 +1121,435 @@
     }
 
     renderChecklist();
+
+    // ---------- MAP (Leaflet + OpenStreetMap) ----------
+    const CATS = {
+      airport: { label: '공항', emoji: '✈️', color: '#475569' },
+      hotel:   { label: '숙소', emoji: '🏨', color: '#0369a1' },
+      spot:    { label: '관광', emoji: '📸', color: '#ca8a04' },
+      spa:     { label: '마사지', emoji: '💆', color: '#9333ea' },
+      food:    { label: '식당', emoji: '🍜', color: '#ea580c' },
+      cafe:    { label: '카페', emoji: '☕', color: '#db2777' }
+    };
+
+    const gmLink = cid => `https://maps.google.com/?cid=${cid}&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA`;
+
+    const PLACES = {
+      airport: {
+        name: '다낭 국제공항 T2', cat: 'airport', lat: 16.0569804, lng: 108.2025372,
+        addr: 'Da Nang International Airport', rating: '', hours: '24시간',
+        note: '1/5(화) 00:20 도착 · 1/8(금) 01:20 출국 (밤 10시 반~11시 그랩 이동)',
+        gm: gmLink('15540026886627918988')
+      },
+      avora: {
+        name: '아보라 호텔 (AVORA Hotel)', cat: 'hotel', lat: 16.0665722, lng: 108.224617,
+        addr: '170 Bạch Đằng', rating: '4.4 (1,187)', hours: '1/4~1/5 · 새벽 01:30 체크인',
+        note: '엘리베이터 없음 · 저층 배정 요청 · 슈페리어 트윈 조식 포함',
+        gm: gmLink('1939932134885646730')
+      },
+      shilla: {
+        name: '신라모노그램 다낭', cat: 'hotel', lat: 15.9627828, lng: 108.2888799,
+        addr: 'Lạc Long Quân', rating: '4.7 (4,306)', hours: '1/5~1/7 · 체크인 15:00 · 체크아웃 12:00',
+        note: '야외 온수풀 · 설화수 스파 50분 · 애프터눈티 · 체크아웃 후 짐 보관 & 사우나(11~22시)',
+        gm: gmLink('11337900497257245119')
+      },
+      bana: {
+        name: '바나힐 썬월드', cat: 'spot', lat: 16.0265625, lng: 108.0328125,
+        addr: 'Ba Na, Da Nang', rating: '4.5 (73,451)', hours: '08:00~22:00',
+        note: '리조트에서 차 45~50분 · 09:00 출발, 14:00~14:30 하산',
+        gm: gmLink('6652863794353109257')
+      },
+      hoian: {
+        name: '호이안 올드타운', cat: 'spot', lat: 15.8771477, lng: 108.3286201,
+        addr: 'Minh An, Hoi An', rating: '', hours: '',
+        note: '저녁 야경·소원배 · 리조트에서 차 약 26분',
+        gm: gmLink('3410266756653147580')
+      },
+      azit: {
+        name: '다낭마사지 아지트 멀티플렉스 2호점', cat: 'spa', lat: 16.0686818, lng: 108.2243372,
+        addr: '22 Hùng Vương', rating: '4.8 (3,250)', hours: '09:00~22:00 (구글 기준)',
+        note: '카톡 @azitm01 · 짐보관/샤워/샌딩 문의 필요 · 냐벱 한시장점과 같은 건물',
+        gm: gmLink('10551427994863222037')
+      },
+      herbal: {
+        name: '허벌 스파 (Herbal Spa)', cat: 'spa', lat: 16.069025, lng: 108.2370264,
+        addr: '201 D. Đình Nghệ', rating: '4.9 (8,148)', hours: '09:00~22:30',
+        note: '미케비치 인근 마사지 대안',
+        gm: gmLink('3697329826264097745')
+      },
+      madamlan: {
+        name: '마담란', cat: 'food', lat: 16.0814063, lng: 108.2232528,
+        addr: '04 Bạch Đằng', rating: '4.3 (15,447)', hours: '06:30~21:30',
+        note: '시내 아침·점심 후보 · 점심엔 줄 서는 후기',
+        gm: gmLink('14048210979961660194')
+      },
+      nyabeop: {
+        name: '냐벱 한시장점', cat: 'food', lat: 16.0687376, lng: 108.2243375,
+        addr: '22 Hùng Vương (아지트M 2호점 같은 건물)', rating: '', hours: '09:00~21:00',
+        note: '아지트 멀티플렉스 2호점과 같은 건물 · 짐보관 후 식사 한 번에',
+        gm: gmLink('7429071098625077119')
+      },
+      phohong: {
+        name: '퍼홍(포홍)', cat: 'food', lat: 16.077659, lng: 108.2219165,
+        addr: '10 Lý Tự Trọng', rating: '4.3 (4,743)', hours: '06:30~20:00',
+        note: '시내 아침·점심 후보',
+        gm: gmLink('4548797685071303380')
+      },
+      moc: {
+        name: '목식당 (Mộc Seafood)', cat: 'food', lat: 16.0640292, lng: 108.2415578,
+        addr: '26 Tô Hiến Thành', rating: '4.8 (34,401)', hours: '10:30~22:30',
+        note: '카톡 영어예약 필수 (15분 노쇼 시 취소) · 저녁 19:00~19:30 예약 추천',
+        gm: gmLink('2059427300039139311')
+      },
+      bepcuon: {
+        name: '다낭 벱꾸온', cat: 'food', lat: 16.0579628, lng: 108.2451505,
+        addr: '31-33 Trần Bạch Đằng', rating: '4.9 (19,525)', hours: '10:30~21:00',
+        note: '카드 수수료 3% · 미케비치 저녁 후보',
+        gm: gmLink('15858543023798826021')
+      },
+      morning: {
+        name: '모닝글로리 오리지날', cat: 'food', lat: 15.8766604, lng: 108.3276901,
+        addr: '106 Nguyễn Thái Học, Hội An', rating: '4.3 (8,302)', hours: '11:00~22:00',
+        note: '호이안 저녁 후보',
+        gm: gmLink('14036831278781836377')
+      },
+      pho: {
+        name: '포슈아', cat: 'food', lat: 15.8783711, lng: 108.3299649,
+        addr: '35 Phan Châu Trinh, Hội An', rating: '4.4 (4,167)', hours: '08:30~20:45',
+        note: '호이안 저녁 후보',
+        gm: gmLink('14082392426454009659')
+      },
+      madamkhan: {
+        name: '마담칸 반미퀸', cat: 'food', lat: 15.8805973, lng: 108.3279338,
+        addr: '115 Trần Cao Vân, Hội An', rating: '4.6 (12,407)', hours: '화~일 06:30~22:00 (월 ~21:30)',
+        note: '호이안 반미 후보',
+        gm: gmLink('4798232737550115239')
+      },
+      cong: {
+        name: '콩카페 박당점', cat: 'cafe', lat: 16.0690486, lng: 108.2248767,
+        addr: '98-96 Bạch Đằng', rating: '4.1 (10,321)', hours: '07:00~23:30',
+        note: '시내 카페 후보 · 한강 뷰',
+        gm: gmLink('9168270420797327174')
+      },
+      wonderlust: {
+        name: '원더러스트', cat: 'cafe', lat: 16.0691557, lng: 108.223843,
+        addr: '96 Trần Phú', rating: '4.5 (1,581)', hours: '08:00~19:30',
+        note: '시내 카페 후보',
+        gm: gmLink('12222154689387994080')
+      },
+      namhouse: {
+        name: '남하우스 카페', cat: 'cafe', lat: 16.0633271, lng: 108.2222391,
+        addr: '15/1 Lê Hồng Phong', rating: '4.7 (2,015)', hours: '06:00~23:00 (에어컨 X)',
+        note: '로컬 감성 시내 카페 후보',
+        gm: gmLink('3320438159532806828')
+      },
+      reply1988: {
+        name: 'Reply 1988 Cafe', cat: 'cafe', lat: 16.0637675, lng: 108.221094,
+        addr: '45 Lê Hồng Phong', rating: '4.6 (1,138)', hours: '07:00~01:30',
+        note: '늦게까지 여는 시내 카페 후보',
+        gm: gmLink('8742927349734146627')
+      },
+      faifo: {
+        name: 'Faifo Coffee', cat: 'cafe', lat: 15.877208, lng: 108.3281008,
+        addr: '130 Trần Phú, Hội An', rating: '4.1 (4,061)', hours: '07:30~21:30',
+        note: '호이안 루프탑 카페 · 저녁 후보',
+        gm: gmLink('15998905684421947663')
+      },
+      mehoian: {
+        name: 'Mê Hội An Rooftop', cat: 'cafe', lat: 15.8771366, lng: 108.3269249,
+        addr: '166 Trần Phú, Hoi An', rating: '4.9 (3,266)', hours: '08:00~22:30',
+        note: '호이안 루프탑 카페 후보',
+        gm: gmLink('14326689060177770475')
+      },
+      conghoian: {
+        name: '콩카페 호이안점', cat: 'cafe', lat: 15.8771677, lng: 108.3247957,
+        addr: '64 Công Nữ Ngọc Hoa, Hội An', rating: '4.3 (3,917)', hours: '07:00~23:00',
+        note: '호이안 카페 후보',
+        gm: gmLink('7785390543032594153')
+      }
+    };
+    Object.keys(PLACES).forEach(id => { PLACES[id].id = id; });
+
+    const DAYS = {
+      2: {
+        label: 'Day 2 · 1/5 (화)',
+        color: '#0f766e',
+        sub: '새벽 도착 → 아보라 → 시내 후보 → 신라모노그램 → 호이안',
+        steps: [
+          { id: 'airport', role: 'main', num: 1, text: '00:20 도착 · 그랩으로 아보라 호텔 이동' },
+          { id: 'avora', role: 'main', num: 2, text: '새벽 01:30 체크인 · 엘리베이터 없음(저층 배정 요청)' },
+          { id: 'phohong', role: 'cand', text: '시내 아침·점심 후보 (06:30~20:00)' },
+          { id: 'madamlan', role: 'cand', text: '시내 점심 후보 (06:30~21:30)' },
+          { id: 'cong', role: 'cand', text: '시내 카페 후보 (07:00~23:30)' },
+          { id: 'shilla', role: 'main', num: 3, text: '15:00 체크인 · 야외 온수풀 물놀이' },
+          { id: 'hoian', role: 'main', num: 4, text: '저녁 야경·소원배 · 차로 약 26분' },
+          { id: 'morning', role: 'cand', text: '호이안 저녁 후보 (11:00~22:00)' },
+          { id: 'pho', role: 'cand', text: '호이안 저녁 후보 (08:30~20:45)' },
+          { id: 'faifo', role: 'cand', text: '호이안 카페 후보 (07:30~21:30)' }
+        ],
+        route: ['airport', 'avora', 'shilla', 'hoian'],
+        chains: [
+          ['avora', 'phohong', 'madamlan', 'cong', 'shilla'],
+          ['hoian', 'morning', 'pho', 'faifo']
+        ]
+      },
+      3: {
+        label: 'Day 3 · 1/6 (수)',
+        color: '#e05a47',
+        sub: '바나힐 → 온수풀 휴식 → 목식당',
+        steps: [
+          { id: 'shilla', role: 'main', num: 1, text: '조식 후 09:00경 바나힐 출발' },
+          { id: 'bana', role: 'main', num: 2, text: '09:00 출발 · 골든브릿지·프랑스마을 · 14:00~14:30 하산' },
+          { id: 'shilla', role: 'main', num: 1, text: '리조트 온수풀 휴식 (오후)' },
+          { id: 'moc', role: 'main', num: 3, text: '저녁 19:00~19:30 · 카톡 영어예약 필수 (15분 노쇼 시 취소)' }
+        ],
+        route: ['shilla', 'bana', 'shilla', 'moc'],
+        chains: []
+      },
+      4: {
+        label: 'Day 4 · 1/7 (목)',
+        color: '#4f46e5',
+        sub: '설화수 스파 → 체크아웃 → 시내 → 공항',
+        steps: [
+          { id: 'shilla', role: 'main', num: 1, text: '오전 설화수 스파 50분(추천 10:30) · 12:00 체크아웃 · 애프터눈티' },
+          { id: 'azit', role: 'main', num: 2, text: '짐보관·마사지 (카톡 @azitm01 확인 중)' },
+          { id: 'nyabeop', role: 'cand', text: '아지트와 같은 건물 · 식사 (09:00~21:00)' },
+          { id: 'airport', role: 'main', num: 3, text: '밤 10시 반~11시 이동 · 01:20 출국 (ZE594)' }
+        ],
+        route: ['shilla', 'azit', 'airport'],
+        chains: []
+      }
+    };
+
+    const CAND_IDS = ['bepcuon', 'wonderlust', 'namhouse', 'reply1988', 'herbal', 'madamkhan', 'mehoian', 'conghoian'];
+
+    let map = null;
+    let mapLayers = null;
+    let activeMarkers = {};
+
+    function openMapTab() {
+      const canvas = document.getElementById('mapCanvas');
+      if (typeof L === 'undefined') {
+        canvas.innerHTML = '<div class="map-fallback">지도를 불러오지 못했어요.<br>인터넷 연결을 확인한 뒤 다시 열어 주세요.</div>';
+        return;
+      }
+      if (!map) initMap();
+      map.invalidateSize();
+      requestAnimationFrame(() => map.invalidateSize());
+      setTimeout(() => map.invalidateSize(), 250);
+    }
+
+    function initMap() {
+      map = L.map('mapCanvas', { scrollWheelZoom: false });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+      }).addTo(map);
+      map.setView([16.02, 108.25], 11);
+      mapLayers = L.layerGroup().addTo(map);
+      document.querySelectorAll('.map-pill').forEach(pill => {
+        pill.addEventListener('click', () => setFilter(pill.dataset.filter));
+      });
+      setFilter('all');
+    }
+
+    function setFilter(key) {
+      document.querySelectorAll('.map-pill').forEach(p => p.classList.toggle('active', p.dataset.filter === key));
+      if (map) drawFilter(key);
+    }
+
+    function drawFilter(key) {
+      mapLayers.clearLayers();
+      activeMarkers = {};
+      const bounds = L.latLngBounds([]);
+      const groups = [];
+      let title = '';
+      let count = 0;
+
+      if (key === 'all') {
+        const added = new Set();
+        [2, 3, 4].forEach(d => {
+          const day = DAYS[d];
+          drawDayLines(day);
+          day.steps.forEach(s => {
+            if (added.has(s.id)) return;
+            added.add(s.id);
+            addMarker(s.id, { mode: 'cat' }, bounds);
+          });
+          groups.push(dayGroup(d));
+        });
+        CAND_IDS.forEach(id => {
+          if (added.has(id)) return;
+          added.add(id);
+          addMarker(id, { mode: 'cat' }, bounds);
+        });
+        groups.push(candGroup());
+        title = '📍 전체 일정 한눈에 보기';
+        count = Object.keys(activeMarkers).length;
+      } else if (key === 'cand') {
+        CAND_IDS.forEach(id => addMarker(id, { mode: 'cat' }, bounds));
+        groups.push(candGroup());
+        title = '📍 후보 맛집·카페';
+        count = CAND_IDS.length;
+      } else {
+        const d = Number(key);
+        const day = DAYS[d];
+        drawDayLines(day);
+        const jobs = {};
+        day.steps.forEach(s => {
+          if (jobs[s.id]) return;
+          jobs[s.id] = s.role === 'main'
+            ? { mode: 'num', num: s.num, color: day.color }
+            : { mode: 'cat' };
+        });
+        Object.keys(jobs).forEach(id => addMarker(id, jobs[id], bounds));
+        groups.push(dayGroup(d));
+        title = `📍 ${day.label} 동선`;
+        count = Object.keys(jobs).length;
+      }
+
+      setStopHeader(title, `${count}곳`);
+      renderStopList(groups);
+      map.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+    }
+
+    function drawDayLines(day) {
+      const pts = day.route.map(id => [PLACES[id].lat, PLACES[id].lng]);
+      L.polyline(pts, { color: day.color, weight: 4, opacity: 0.85, lineJoin: 'round', lineCap: 'round' }).addTo(mapLayers);
+      (day.chains || []).forEach(chain => {
+        const cpts = chain.map(id => [PLACES[id].lat, PLACES[id].lng]);
+        L.polyline(cpts, { color: day.color, weight: 3, opacity: 0.65, dashArray: '2 8', lineCap: 'round' }).addTo(mapLayers);
+      });
+    }
+
+    function addMarker(id, job, bounds) {
+      if (activeMarkers[id]) return activeMarkers[id];
+      const p = PLACES[id];
+      const m = L.marker([p.lat, p.lng], {
+        icon: makeIcon(p, job),
+        zIndexOffset: job.mode === 'num' ? 1000 : 100,
+        title: p.name
+      });
+      m.bindPopup(popupHtml(p), { maxWidth: 260, minWidth: 210, autoPan: true });
+      m.addTo(mapLayers);
+      activeMarkers[id] = m;
+      bounds.extend([p.lat, p.lng]);
+      return m;
+    }
+
+    function makeIcon(p, job) {
+      if (job.mode === 'num') {
+        return L.divIcon({
+          className: 'map-pin',
+          html: `<div class="pin pin-num" style="background:${job.color}">${job.num}</div>`,
+          iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -16]
+        });
+      }
+      const c = CATS[p.cat];
+      return L.divIcon({
+        className: 'map-pin',
+        html: `<div class="pin pin-cat" style="background:${c.color}">${c.emoji}</div>`,
+        iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -15]
+      });
+    }
+
+    function popupHtml(p) {
+      const c = CATS[p.cat];
+      const rows = [];
+      if (p.addr) rows.push(`<div class="pop-row">📍 ${p.addr}</div>`);
+      if (p.hours) rows.push(`<div class="pop-row">🕒 ${p.hours}</div>`);
+      if (p.rating) rows.push(`<div class="pop-row">⭐ ${p.rating}</div>`);
+      return `
+        <div class="pop">
+          <div class="pop-top">
+            <span class="pop-cat" style="color:${c.color};background:${c.color}1a">${c.emoji} ${c.label}</span>
+            ${daysOfPlace(p)}
+          </div>
+          <div class="pop-name">${p.name}</div>
+          ${rows.join('')}
+          ${p.note ? `<div class="pop-note">${p.note}</div>` : ''}
+          <a class="pop-link" href="${p.gm}" target="_blank" rel="noopener">구글 지도 열기 ↗</a>
+        </div>`;
+    }
+
+    function daysOfPlace(p) {
+      const tags = [];
+      [2, 3, 4].forEach(d => {
+        if (DAYS[d].steps.some(s => s.id === p.id)) {
+          tags.push(`<span class="pop-day" style="color:${DAYS[d].color};border-color:${DAYS[d].color}">Day ${d}</span>`);
+        }
+      });
+      if (!tags.length) tags.push('<span class="pop-day" style="color:#c98a1c;border-color:#c98a1c">후보</span>');
+      return tags.join('');
+    }
+
+    function dayGroup(d) {
+      const day = DAYS[d];
+      return {
+        title: day.label,
+        sub: day.sub,
+        color: day.color,
+        rows: day.steps.map(s => ({
+          id: s.id,
+          badge: s.role === 'main' ? { type: 'num', num: s.num, color: day.color } : { type: 'cat' },
+          text: s.text
+        }))
+      };
+    }
+
+    function candGroup() {
+      return {
+        title: '후보 맛집·카페',
+        sub: '검증된 나머지 후보 8곳',
+        color: '#c98a1c',
+        rows: CAND_IDS.map(id => ({ id, badge: { type: 'cat' }, text: PLACES[id].note }))
+      };
+    }
+
+    function setStopHeader(title, countText) {
+      document.getElementById('stopTitle').textContent = title;
+      document.getElementById('stopCount').textContent = countText;
+    }
+
+    function renderStopList(groups) {
+      const wrap = document.getElementById('stopList');
+      wrap.innerHTML = '';
+      groups.forEach(g => {
+        const head = document.createElement('div');
+        head.className = 'stop-group-head';
+        head.style.setProperty('--c', g.color);
+        head.innerHTML = `<span class="stop-group-dot"></span><span>${g.title}</span><em>${g.sub || ''}</em>`;
+        wrap.appendChild(head);
+
+        g.rows.forEach(r => {
+          const p = PLACES[r.id];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'stop-row';
+          btn.dataset.id = r.id;
+          const badge = r.badge.type === 'num'
+            ? `<span class="stop-badge" style="background:${r.badge.color}">${r.badge.num}</span>`
+            : `<span class="stop-badge stop-badge-cat" style="background:${CATS[p.cat].color}">${CATS[p.cat].emoji}</span>`;
+          btn.innerHTML = `${badge}<span class="stop-text"><strong>${p.name}<span class="stop-cat">${CATS[p.cat].label}</span></strong><span>${r.text}</span></span><span class="stop-go">›</span>`;
+          btn.addEventListener('click', () => focusPlace(r.id));
+          wrap.appendChild(btn);
+        });
+      });
+    }
+
+    function focusPlace(id) {
+      const marker = activeMarkers[id];
+      if (!marker) return;
+      const canvas = document.getElementById('mapCanvas');
+      const rect = canvas.getBoundingClientRect();
+      if (rect.top < 70 || rect.bottom > window.innerHeight - 20) {
+        canvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      map.setView(marker.getLatLng(), 16, { animate: false });
+      marker.openPopup();
+      document.querySelectorAll('.stop-row.active').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.stop-row[data-id="' + id + '"]').forEach(el => el.classList.add('active'));
+    }
   </script>
 </body>
 </html>
